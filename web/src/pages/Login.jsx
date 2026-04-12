@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 
 import {
   Box,
@@ -21,6 +21,8 @@ import { login } from "../api/auth";
 export default function Login() {
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,8 +52,7 @@ export default function Login() {
       });
 
       localStorage.setItem("token", response.token);
-
-      navigate("/dashboard");
+      navigate(from, { replace: true });
 
     } catch (err) {
 
