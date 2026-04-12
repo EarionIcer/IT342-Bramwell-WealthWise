@@ -1,128 +1,178 @@
 import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+
 import {
-  TextField,
-  Button,
-  Typography,
   Box,
   Card,
   CardContent,
-  Stack
+  Typography,
+  TextField,
+  Button,
+  IconButton,
+  InputAdornment,
+  Alert,
+  CircularProgress
 } from "@mui/material";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useNavigate } from "react-router-dom";
+
+import { Visibility, VisibilityOff } from "@mui/icons-material";
+
+import { login } from "../api/auth";
 
 export default function Login() {
-  const { login } = useAuth();
+
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-    email: "",
-    password: ""
-  });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  const handleSubmit = async (e) => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    const success = await login(form.email, form.password);
 
-    if (success) {
-      navigate("/dashboard");
-    } else {
-      alert("Invalid credentials");
+    setError("");
+
+    if (!email || !password) {
+      setError("Please fill in all fields");
+      return;
     }
-  };
+
+    try {
+
+      setLoading(true);
+
+      const response = await login({
+        email,
+        password
+      });
+
+      localStorage.setItem("token", response.token);
+
+      navigate("/dashboard");
+
+    } catch (err) {
+
+      setError(err.message || "Login failed");
+
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Box
       sx={{
-        position: "fixed",
-        inset: 0,
+        minHeight: "100vh",
+        backgroundColor: "#F8FAFC",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#F8FAFC", // brand background
         p: 2
       }}
     >
-      <Card
-        sx={{
-          width: "100%",
-          maxWidth: 420,
-          borderRadius: 4,
-          boxShadow: "0 20px 45px rgba(0,0,0,0.1)"
-        }}
-      >
-        <CardContent sx={{ p: 5 }}>
-          {/* Header */}
-          <Stack spacing={1} alignItems="center" mb={3}>
-            <Typography
-              variant="h4"
-              fontWeight="bold"
-              sx={{ color: "#1E293B" }} // deep navy
+
+      <Card sx={{ maxWidth: 420, width: "100%" }}>
+
+        <CardContent>
+
+          <Typography
+            variant="h5"
+            fontWeight="bold"
+            align="center"
+            gutterBottom
+          >
+            WealthWise Login
+          </Typography>
+
+          <Typography
+            variant="body2"
+            align="center"
+            sx={{ mb: 3 }}
+          >
+            Sign in to manage your finances
+          </Typography>
+
+          {error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
+          )}
+
+          <form onSubmit={handleSubmit}>
+
+            <TextField
+              label="Email Address"
+              type="email"
+              fullWidth
+              margin="normal"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+
+            <TextField
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              fullWidth
+              margin="normal"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+
+                    <IconButton
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+
+                  </InputAdornment>
+                )
+              }}
+            />
+
+            <Button
+              type="submit"
+              variant="contained"
+              fullWidth
+              sx={{ mt: 3 }}
+              disabled={loading}
             >
-              WealthWise
+
+              {loading ? (
+                <CircularProgress size={24} color="inherit" />
+              ) : (
+                "Sign In"
+              )}
+
+            </Button>
+
+          </form>
+
+          <Box sx={{ textAlign: "center", mt: 3 }}>
+
+            <Typography variant="body2">
+              Don't have an account?{" "}
+              <Link to="/register">
+                Register
+              </Link>
             </Typography>
 
-            <Typography
-              variant="body2"
-              sx={{ color: "#64748B" }} // slate
-            >
-              Login to manage your finances
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              <Link to="/forgot-password">
+                Forgot password?
+              </Link>
             </Typography>
-          </Stack>
 
-          {/* Form */}
-          <Box component="form" onSubmit={handleSubmit}>
-            <Stack spacing={2.5}>
-              <TextField
-                label="Email Address"
-                type="email"
-                fullWidth
-                required
-                value={form.email}
-                onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
-                }
-              />
-
-              <TextField
-                label="Password"
-                type="password"
-                fullWidth
-                required
-                value={form.password}
-                onChange={(e) =>
-                  setForm({ ...form, password: e.target.value })
-                }
-              />
-
-              <Button
-                type="submit"
-                variant="contained"
-                size="large"
-                sx={{
-                  py: 1.4,
-                  fontWeight: "bold",
-                  backgroundColor: "#4F46E5", // violet brand color
-                  boxShadow: "0 10px 20px rgba(79,70,229,0.3)",
-                  "&:hover": {
-                    backgroundColor: "#4338CA"
-                  }
-                }}
-              >
-                Login
-              </Button>
-
-              <Button
-                variant="text"
-                sx={{ color: "#0891B2", fontWeight: 500 }} // teal for link
-                onClick={() => navigate("/register")}
-              >
-                Create an account
-              </Button>
-            </Stack>
           </Box>
+
         </CardContent>
+
       </Card>
+
     </Box>
   );
 }
