@@ -1,15 +1,15 @@
 package edu.cit.bramwell.wealthwise.service;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import edu.cit.bramwell.wealthwise.dto.AuthResponse;
+import edu.cit.bramwell.wealthwise.dto.LoginRequest;
+import edu.cit.bramwell.wealthwise.dto.RegisterRequest;
 import edu.cit.bramwell.wealthwise.entity.User;
 import edu.cit.bramwell.wealthwise.repository.UserRepository;
-import edu.cit.bramwell.wealthwise.dto.RegisterRequest;
-import edu.cit.bramwell.wealthwise.dto.LoginRequest;
-import edu.cit.bramwell.wealthwise.dto.AuthResponse;
 import edu.cit.bramwell.wealthwise.security.JwtUtil;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -45,7 +45,7 @@ public class AuthService {
             throw new RuntimeException("Invalid credentials");
         }
 
-        String token = JwtUtil.generateToken(user.getUsername());
+        String token = JwtUtil.generateToken(user.getEmail());
         return new AuthResponse(token);
     }
 }
