@@ -52,7 +52,8 @@ export default function Login() {
       });
 
       localStorage.setItem("token", response.token);
-      navigate(from, { replace: true });
+      localStorage.setItem("userEmail", email);
+      navigate("/dashboard");
 
     } catch (err) {
 

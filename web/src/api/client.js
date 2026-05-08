@@ -21,7 +21,11 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(data?.message || "Request failed");
+    throw new Error(data?.error || data?.message || "Request failed");
+  }
+
+  if (data && data.success === false) {
+    throw new Error(data.error || "Request failed");
   }
 
   return data;

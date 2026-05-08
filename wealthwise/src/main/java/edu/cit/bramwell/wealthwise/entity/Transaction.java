@@ -10,13 +10,17 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Data // generates getters, setters, toString, equals, hashCode
+@Table(name = "transactions")
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -26,7 +30,7 @@ public class Transaction {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private TransactionType type; // EXPENSE or INCOME
+    private TransactionType type;
 
     private String description;
     private Double amount;
@@ -34,5 +38,9 @@ public class Transaction {
     @Enumerated(EnumType.STRING)
     private TransactionCategory category;
 
-    private LocalDate dateAdded; // stored as LocalDate
+    private LocalDate dateAdded;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 }

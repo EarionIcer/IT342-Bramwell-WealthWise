@@ -66,7 +66,7 @@ export default function Register() {
       });
 
       localStorage.setItem("token", response.token);
-
+      localStorage.setItem("userEmail", email);
       navigate("/dashboard");
 
     } catch (err) {
