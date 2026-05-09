@@ -3,6 +3,8 @@ package edu.cit.bramwell.wealthwise.features.budgets;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,7 +44,7 @@ public class BudgetController {
     }
 
     @PostMapping
-    public ApiResponse<Budget> saveBudget(
+    public ResponseEntity<ApiResponse<Budget>> saveBudget(
             @RequestParam String email,
             @RequestParam TransactionCategory category,
             @RequestParam Double limitAmount) {
@@ -51,13 +53,16 @@ public class BudgetController {
 
         Budget budget = budgetService.saveBudget(user, category, limitAmount);
 
-        return ApiResponse.<Budget>builder()
+        ApiResponse<Budget> response = ApiResponse.<Budget>builder()
                 .success(true)
                 .data(budget)
                 .error(null)
                 .timestamp(LocalDateTime.now())
                 .build();
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response); // ✅ add 201
     }
+
 
     @DeleteMapping("/{id}")
     public ApiResponse<String> deleteBudget(@PathVariable Long id) {

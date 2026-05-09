@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,27 +31,40 @@ public class TransactionController {
         this.userRepository = userRepository;
     }
 
-    @PostMapping
-    public ApiResponse<Transaction> addTransaction(
-            @RequestParam String email,
-            @RequestBody Transaction transaction
-    ) {
+        @PostMapping
+        public ResponseEntity<ApiResponse<Transaction>> addTransaction(
+                @RequestParam String email,
+                @RequestBody Transaction transaction) {
 
         User user = userRepository.findByEmail(email).orElseThrow();
 
+        if (transaction.getAmount() == null || transaction.getAmount() <= 0) {
+                ApiResponse<Transaction> errorResponse = ApiResponse.<Transaction>builder()
+                        .success(false)
+                        .data(null)
+                        .error("Invalid amount")
+                        .timestamp(LocalDateTime.now())
+                        .build();
+
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse); // ✅ add 400
+        }
+
         if (transaction.getDateAdded() == null) {
-            transaction.setDateAdded(LocalDate.now());
+                transaction.setDateAdded(LocalDate.now());
         }
 
         transaction.setUser(user);
 
-        return ApiResponse.<Transaction>builder()
+        ApiResponse<Transaction> response = ApiResponse.<Transaction>builder()
                 .success(true)
                 .data(service.addTransaction(transaction))
                 .error(null)
                 .timestamp(LocalDateTime.now())
                 .build();
-    }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response); // ✅ add 201
+        }
+
 
     @GetMapping
     public ApiResponse<List<TransactionResponse>> getAllTransactions(
